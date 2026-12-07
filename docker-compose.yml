@@ -1,0 +1,22 @@
+# Local PostgreSQL for development.  Start: docker compose up -d   Stop: docker compose down
+# Host port 5434 avoids clashing with a PostgreSQL already using 5432/5433.
+services:
+  db:
+    image: postgres:17
+    container_name: replenishment-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-replenishment}
+      POSTGRES_USER: ${POSTGRES_USER:-replenishment}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-replenishment_dev}
+    ports:
+      - "5434:5432"
+    volumes:
+      - replenishment-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  replenishment-data:
