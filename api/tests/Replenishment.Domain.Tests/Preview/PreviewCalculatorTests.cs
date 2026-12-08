@@ -94,7 +94,82 @@ public class PreviewCalculatorTests
         Assert.Equal(1, stock[1].Units);
     }
 
+    // Brief example "Breadth stops an unfinished gap".
+    [Fact]
+    public void Breadth_rule_stops_an_unfinished_gap()
+    {
+        // Need 5, nothing earlier, A/B/C with 3 units each. After one of each (3 SKUs / 3 units),
+        // a repeat would give 3 SKUs across 4 units = 75%, below 85%.
+        var result = PreviewCalculator.Calculate(5, [], [Sku("A", 3), Sku("B", 3), Sku("C", 3)]);
+
+        AssertAllocations(result, ("A", 1), ("B", 1), ("C", 1));
+        Assert.Equal(3, result.TotalNewUnits);
+        Assert.Equal(2, result.UnitsStillNeeded);
+        Assert.Equal(PreviewStopReason.BreadthLimit, result.StopReason);
+    }
+
+    // Brief example "A repeat is allowed when breadth holds".
+    [Fact]
+    public void Repeat_is_allowed_while_breadth_holds()
+    {
+        // Need 2. Earlier: one unit each of A-F (C-F are not in the warehouse list but still count).
+        // One more A: 6 SKUs / 7 units = 85.7%, allowed. A is then at its cap; one B: 6 / 8 = 75%, blocked.
+        var earlier = new[] { Sku("A", 1), Sku("B", 1), Sku("C", 1), Sku("D", 1), Sku("E", 1), Sku("F", 1) };
+
+        var result = PreviewCalculator.Calculate(2, earlier, [Sku("A", 3), Sku("B", 3)]);
+
+        AssertAllocations(result, ("A", 1));
+        Assert.Equal(1, result.TotalNewUnits);
+        Assert.Equal(1, result.UnitsStillNeeded);
+        Assert.Equal(PreviewStopReason.BreadthLimit, result.StopReason);
+    }
+
+    [Fact]
+    public void Exactly_85_percent_breadth_is_allowed()
+    {
+        // Earlier: 16 SKUs across 19 units. One new SKU X gives 17 SKUs / 20 units = exactly 85%.
+        var result = PreviewCalculator.Calculate(1, EarlierSkus(distinct: 16, totalUnits: 19), [Sku("X", 3)]);
+
+        AssertAllocations(result, ("X", 1));
+        Assert.Null(result.StopReason);
+    }
+
+    [Fact]
+    public void Breadth_just_below_85_percent_is_blocked()
+    {
+        // Earlier: 16 SKUs across 20 units. One new SKU X gives 17 SKUs / 21 units = 80.95%.
+        var result = PreviewCalculator.Calculate(1, EarlierSkus(distinct: 16, totalUnits: 20), [Sku("X", 3)]);
+
+        Assert.Empty(result.NewAllocations);
+        Assert.Equal(1, result.UnitsStillNeeded);
+        Assert.Equal(PreviewStopReason.BreadthLimit, result.StopReason);
+    }
+
+    [Fact]
+    public void Quantity_is_reduced_until_breadth_holds()
+    {
+        // Earlier: A-D one unit each. Two units of new SKU X would give 5 SKUs / 6 units = 83% (blocked),
+        // one unit gives 5 / 5 = 100% (allowed). A second X is then 5 / 6 again, so the preview stops.
+        var earlier = new[] { Sku("A", 1), Sku("B", 1), Sku("C", 1), Sku("D", 1) };
+
+        var result = PreviewCalculator.Calculate(2, earlier, [Sku("X", 3)]);
+
+        AssertAllocations(result, ("X", 1));
+        Assert.Equal(1, result.UnitsStillNeeded);
+        Assert.Equal(PreviewStopReason.BreadthLimit, result.StopReason);
+    }
+
     private static SkuQuantity Sku(string sku, int units) => new() { Sku = sku, Units = units };
+
+    /// <summary>Earlier allocations of <paramref name="distinct"/> SKUs (S1, S2, ...) adding up to
+    /// <paramref name="totalUnits"/>: one unit each, with the extra units as second units on the first SKUs.</summary>
+    private static List<SkuQuantity> EarlierSkus(int distinct, int totalUnits)
+    {
+        var extra = totalUnits - distinct;
+        return Enumerable.Range(1, distinct)
+            .Select(i => Sku($"S{i}", i <= extra ? 2 : 1))
+            .ToList();
+    }
 
     private static void AssertAllocations(PreviewResult result, params (string Sku, int Units)[] expected)
     {

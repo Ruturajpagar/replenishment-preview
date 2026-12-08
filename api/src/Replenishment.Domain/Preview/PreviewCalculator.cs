@@ -9,6 +9,9 @@ public static class PreviewCalculator
     /// <summary>A store may hold at most this many units of one SKU.</summary>
     public const int MaxUnitsPerSku = 2;
 
+    /// <summary>Distinct SKUs must be at least this percentage of the store's total units.</summary>
+    public const int MinBreadthPercent = 85;
+
     /// <param name="remainingShortfall">Units the store still needs.</param>
     /// <param name="earlierAllocations">Units already allocated to the store, per SKU (may include SKUs not in the warehouse list).</param>
     /// <param name="warehouseStock">Warehouse SKUs with available units, highest priority first.</param>
@@ -51,6 +54,18 @@ public static class PreviewCalculator
             // Capped by what is still needed, what the warehouse has and the two-unit SKU allowance.
             var quantity = Math.Min(shortfall, Math.Min(availableUnits[index], MaxUnitsPerSku - alreadyAllocated));
 
+            // Breadth rule: reduce the quantity until the store keeps enough distinct SKUs.
+            while (quantity > 0 && !KeepsBreadth(allocatedPerSku, sku, quantity))
+            {
+                quantity--;
+            }
+
+            if (quantity == 0)
+            {
+                stopReason = PreviewStopReason.BreadthLimit;
+                break;
+            }
+
             availableUnits[index] -= quantity;
             shortfall -= quantity;
             allocatedPerSku[sku] = alreadyAllocated + quantity;
@@ -72,6 +87,25 @@ public static class PreviewCalculator
             UnitsStillNeeded = shortfall,
             StopReason = stopReason,
         };
+    }
+
+    /// <summary>
+    /// True when the store would still have distinct SKUs / total units of at least 85% after adding
+    /// <paramref name="quantity"/> units of <paramref name="sku"/>. Counts earlier allocations (including SKUs
+    /// outside the warehouse list), units accepted during this preview and the proposed units.
+    /// </summary>
+    private static bool KeepsBreadth(Dictionary<string, int> allocatedPerSku, string sku, int quantity)
+    {
+        var distinctSkus = allocatedPerSku.Count(entry => entry.Value > 0);
+        if (allocatedPerSku.GetValueOrDefault(sku) == 0)
+        {
+            distinctSkus++; // the proposed SKU is new to the store
+        }
+
+        var totalUnits = allocatedPerSku.Values.Sum() + quantity;
+
+        // distinct / total >= 85 / 100, compared in whole numbers so there is no rounding (exactly 85% passes).
+        return distinctSkus * 100 >= MinBreadthPercent * totalUnits;
     }
 
     /// <summary>
