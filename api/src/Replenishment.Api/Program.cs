@@ -1,5 +1,4 @@
-using Microsoft.EntityFrameworkCore;
-using Replenishment.Api.Data;
+using Replenishment.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,8 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Replenishment")
     ?? throw new InvalidOperationException("Connection string 'Replenishment' is not configured.");
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
+builder.Services.AddInfrastructure(connectionString);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();

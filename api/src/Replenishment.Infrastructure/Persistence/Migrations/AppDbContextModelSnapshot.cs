@@ -2,21 +2,18 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using Replenishment.Api.Data;
+using Replenishment.Infrastructure.Persistence;
 
 #nullable disable
 
-namespace Replenishment.Api.Data.Migrations
+namespace Replenishment.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261208214442_InitialCreate")]
-    partial class InitialCreate
+    partial class AppDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -25,7 +22,7 @@ namespace Replenishment.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Replenishment.Api.Data.Entities.AllocationBatch", b =>
+            modelBuilder.Entity("Replenishment.Domain.Entities.AllocationBatch", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -61,7 +58,7 @@ namespace Replenishment.Api.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Replenishment.Api.Data.Entities.AllocationRun", b =>
+            modelBuilder.Entity("Replenishment.Domain.Entities.AllocationRun", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -94,7 +91,7 @@ namespace Replenishment.Api.Data.Migrations
                     b.ToTable("allocation_runs", (string)null);
                 });
 
-            modelBuilder.Entity("Replenishment.Api.Data.Entities.Gap", b =>
+            modelBuilder.Entity("Replenishment.Domain.Entities.Gap", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -149,9 +146,9 @@ namespace Replenishment.Api.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Replenishment.Api.Data.Entities.AllocationBatch", b =>
+            modelBuilder.Entity("Replenishment.Domain.Entities.AllocationBatch", b =>
                 {
-                    b.HasOne("Replenishment.Api.Data.Entities.Gap", "Gap")
+                    b.HasOne("Replenishment.Domain.Entities.Gap", "Gap")
                         .WithMany("Batches")
                         .HasForeignKey("GapId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -161,9 +158,9 @@ namespace Replenishment.Api.Data.Migrations
                     b.Navigation("Gap");
                 });
 
-            modelBuilder.Entity("Replenishment.Api.Data.Entities.Gap", b =>
+            modelBuilder.Entity("Replenishment.Domain.Entities.Gap", b =>
                 {
-                    b.HasOne("Replenishment.Api.Data.Entities.AllocationRun", "AllocationRun")
+                    b.HasOne("Replenishment.Domain.Entities.AllocationRun", "AllocationRun")
                         .WithMany("Gaps")
                         .HasForeignKey("AllocationRunId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -173,12 +170,12 @@ namespace Replenishment.Api.Data.Migrations
                     b.Navigation("AllocationRun");
                 });
 
-            modelBuilder.Entity("Replenishment.Api.Data.Entities.AllocationRun", b =>
+            modelBuilder.Entity("Replenishment.Domain.Entities.AllocationRun", b =>
                 {
                     b.Navigation("Gaps");
                 });
 
-            modelBuilder.Entity("Replenishment.Api.Data.Entities.Gap", b =>
+            modelBuilder.Entity("Replenishment.Domain.Entities.Gap", b =>
                 {
                     b.Navigation("Batches");
                 });

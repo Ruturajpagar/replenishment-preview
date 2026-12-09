@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Use cases: services, request/response classes and the repository interfaces they need.
+       Depends only on Domain; it does not know about EF Core or PostgreSQL. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\Replenishment.Domain\Replenishment.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

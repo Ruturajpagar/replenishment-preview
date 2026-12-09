@@ -1,4 +1,4 @@
-namespace Replenishment.Api.Data.Entities;
+namespace Replenishment.Domain.Entities;
 
 /// <summary>Units sent to a gap in one batch, e.g. B-401 sent 2 units to G-01. A gap can have zero, one or many batches.</summary>
 public class AllocationBatch

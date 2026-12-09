@@ -1,10 +1,15 @@
 using Microsoft.EntityFrameworkCore;
-using Replenishment.Api.Data.Entities;
+using Replenishment.Domain.Entities;
 
-namespace Replenishment.Api.Data;
+namespace Replenishment.Infrastructure.Persistence;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext : DbContext
 {
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
+    {
+    }
+
     public DbSet<AllocationRun> AllocationRuns => Set<AllocationRun>();
 
     public DbSet<Gap> Gaps => Set<Gap>();

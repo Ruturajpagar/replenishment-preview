@@ -1,4 +1,4 @@
-namespace Replenishment.Api.Data.Entities;
+namespace Replenishment.Domain.Entities;
 
 /// <summary>One allocation run, e.g. R-102 on 14 Sep 2026. A run has many gaps.</summary>
 public class AllocationRun

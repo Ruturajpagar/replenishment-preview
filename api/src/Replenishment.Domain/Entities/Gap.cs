@@ -1,4 +1,4 @@
-namespace Replenishment.Api.Data.Entities;
+namespace Replenishment.Domain.Entities;
 
 /// <summary>
 /// A shortfall for one store, brand and product type inside a run, e.g. G-01 = store A / brand X / Frames, short 5.
