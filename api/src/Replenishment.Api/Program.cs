@@ -16,6 +16,10 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
+    // Local convenience: create/upgrade the database and load the sample runs on startup.
+    // Other environments apply migrations explicitly with "dotnet ef database update" as a deployment step.
+    await app.Services.MigrateDatabaseAsync();
+
     app.MapOpenApi();
 }
 
