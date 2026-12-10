@@ -80,7 +80,7 @@ npm test -- --watch=false
   - correlation ids.
 
   Docker must be running. Set `REPLENISHMENT_TEST_CONNECTION` to use another database.
-- **Frontend test**: the preview page sends the form to the API and shows the result, and it shows API validation errors under the right field.
+- **Frontend tests (13)**: the preview flow (form → API → result, and API field errors under the right field), the route guards (signed out → login with return URL, Viewer → no access), the session-expired interceptor, and the run history (paging, empty state) and run review (totals, not found) pages.
 
 ## API
 
