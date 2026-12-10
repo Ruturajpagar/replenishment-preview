@@ -1,0 +1,85 @@
+<section class="card">
+  <h2>Replenishment preview</h2>
+  <p class="muted">A calculation only: nothing is saved and no stock is changed.</p>
+
+  <form (ngSubmit)="submit()" novalidate>
+    <label for="remainingShortfall">Remaining shortfall (units)</label>
+    <input id="remainingShortfall" name="remainingShortfall" type="number" min="0" step="1" class="short" [(ngModel)]="remainingShortfall" />
+    @for (message of errorsFor('remainingShortfall'); track message) {
+      <p class="field-error">{{ message }}</p>
+    }
+
+    <div class="lists">
+      @for (list of [
+        { key: 'earlierAllocations', title: 'Earlier allocations to the store', rows: earlierAllocations },
+        { key: 'warehouseStock', title: 'Warehouse stock (highest priority first)', rows: warehouseStock }
+      ]; track list.key) {
+        <fieldset>
+          <legend>{{ list.title }}</legend>
+          @for (message of errorsFor(list.key); track message) {
+            <p class="field-error">{{ message }}</p>
+          }
+          @for (row of list.rows; track $index; let i = $index) {
+            <div class="sku-row">
+              <input [name]="list.key + i + 'sku'" placeholder="SKU" [attr.aria-label]="list.title + ' SKU ' + (i + 1)" [(ngModel)]="row.sku" />
+              <input [name]="list.key + i + 'units'" type="number" min="0" step="1" placeholder="Units" [attr.aria-label]="list.title + ' units ' + (i + 1)" [(ngModel)]="row.units" />
+              <button type="button" class="link" (click)="removeRow(list.rows, i)" [attr.aria-label]="'Remove row ' + (i + 1)">Remove</button>
+            </div>
+            @for (message of errorsFor(list.key + '[' + i + '].sku'); track message) {
+              <p class="field-error">{{ message }}</p>
+            }
+            @for (message of errorsFor(list.key + '[' + i + '].units'); track message) {
+              <p class="field-error">{{ message }}</p>
+            }
+          } @empty {
+            <p class="muted">None.</p>
+          }
+          <button type="button" class="link" (click)="addRow(list.rows)">+ Add SKU</button>
+        </fieldset>
+      }
+    </div>
+
+    <button type="submit" [disabled]="submitting()">{{ submitting() ? 'Calculating…' : 'Preview' }}</button>
+  </form>
+
+  @if (error(); as error) {
+    <div class="error" role="alert">
+      <p>{{ error.status === 400 ? 'Please fix the highlighted fields.' : error.message }}</p>
+      @if (error.correlationId) {
+        <p class="muted">Reference: {{ error.correlationId }}</p>
+      }
+    </div>
+  }
+</section>
+
+@if (result(); as result) {
+  <section class="card" aria-live="polite">
+    <h2>Result</h2>
+    <div class="totals">
+      <div><span class="muted">New units</span><strong>{{ result.totalNewUnits }}</strong></div>
+      <div><span class="muted">Still needed</span><strong>{{ result.unitsStillNeeded }}</strong></div>
+    </div>
+    <p>{{ stopReasonText(result.stopReason) }}</p>
+
+    @if (result.newAllocations.length === 0) {
+      <p class="muted">No new units would be sent.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th class="number">New units</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (allocation of result.newAllocations; track allocation.sku) {
+            <tr>
+              <td>{{ allocation.sku }}</td>
+              <td class="number">{{ allocation.units }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+}

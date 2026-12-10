@@ -182,3 +182,35 @@ label.checkbox {
     color: var(--error);
   }
 }
+
+input.short {
+  max-width: 160px;
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+
+  fieldset {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+  }
+
+  button.link {
+    margin-top: 0.5rem;
+  }
+}
+
+.sku-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.5rem;
+
+  button.link {
+    margin: 0;
+  }
+}
