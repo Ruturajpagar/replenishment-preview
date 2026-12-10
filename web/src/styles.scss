@@ -1,15 +1,31 @@
-/* Shared styles for every page. Plain CSS, no UI library, to keep the app small. */
+/*
+ * "Stock ledger" look for replenishment planners: spruce-green ink on cool paper,
+ * colour reserved for gap status, tabular figures so columns of units line up.
+ */
 :root {
-  --text: #1f2933;
-  --muted: #616e7c;
-  --border: #d9dee3;
-  --background: #f5f7fa;
-  --primary: #1f5fa8;
-  --error: #b42318;
-  --error-bg: #fef3f2;
-  --notice-bg: #fff8e1;
-  --ok: #067647;
-  --warn: #b54708;
+  --ink: #16302a;
+  --ink-soft: #4d625c;
+  --spruce: #1d4d40;
+  --spruce-deep: #123329;
+  --paper: #f3f6f4;
+  --surface: #ffffff;
+  --rule: #d5dfdb;
+  --primary: #1d4d40;
+  --text: var(--ink);
+  --muted: var(--ink-soft);
+  --border: var(--rule);
+  --filled: #2f7d4f;
+  --filled-bg: #e3f2e8;
+  --partial: #b86e00;
+  --partial-bg: #fdf0d8;
+  --unfilled: #b3261e;
+  --unfilled-bg: #fbe6e4;
+  --error: var(--unfilled);
+  --error-bg: var(--unfilled-bg);
+  --notice-bg: var(--partial-bg);
+  --ok: var(--filled);
+  --warn: var(--partial);
+  --focus: #3b82f6;
 }
 
 * {
@@ -18,21 +34,37 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: var(--text);
-  background: var(--background);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
 }
 
 h2 {
-  margin-top: 0;
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--spruce);
+  font-weight: 500;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .card {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1.5rem;
-  margin-bottom: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 1.75rem;
+  margin-bottom: 1.25rem;
 }
 
 .narrow {
@@ -43,31 +75,53 @@ h2 {
 label {
   display: block;
   font-weight: 600;
-  margin: 0.75rem 0 0.25rem;
+  font-size: 0.9rem;
+  margin: 1rem 0 0.35rem;
 }
 
 input,
 select {
   width: 100%;
-  padding: 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #b9c7c2;
+  border-radius: 6px;
+  background: #fff;
   font: inherit;
+  color: var(--ink);
+}
+
+input:focus {
+  border-color: var(--spruce);
+  outline: 2px solid rgba(29, 77, 64, 0.2);
+}
+
+fieldset {
+  min-width: 0;
+}
+
+legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
 }
 
 button {
-  margin-top: 1rem;
-  padding: 0.5rem 1rem;
+  margin-top: 1.25rem;
+  padding: 0.6rem 1.25rem;
   border: none;
-  border-radius: 4px;
-  background: var(--primary);
+  border-radius: 6px;
+  background: var(--spruce);
   color: #fff;
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
+button:hover:not(:disabled) {
+  background: var(--spruce-deep);
+}
+
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.45;
   cursor: default;
 }
 
@@ -75,43 +129,73 @@ button.link {
   margin: 0;
   padding: 0;
   background: none;
-  color: var(--primary);
+  color: var(--spruce);
+  font-weight: 500;
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+button.link:hover:not(:disabled) {
+  background: none;
+  color: var(--spruce-deep);
 }
 
 .error {
-  padding: 0.75rem;
-  border-radius: 4px;
-  background: var(--error-bg);
-  color: var(--error);
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--unfilled);
+  border-radius: 6px;
+  background: var(--unfilled-bg);
+  color: var(--unfilled);
+  margin-top: 1rem;
+
+  p {
+    margin: 0.2rem 0;
+  }
+
+  button {
+    margin-top: 0.6rem;
+  }
 }
 
 .field-error {
-  margin: 0.25rem 0 0;
-  color: var(--error);
-  font-size: 0.875rem;
+  margin: 0.3rem 0 0;
+  color: var(--unfilled);
+  font-size: 0.85rem;
 }
 
 .notice {
-  padding: 0.75rem;
-  border-radius: 4px;
-  background: var(--notice-bg);
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--partial);
+  border-radius: 6px;
+  background: var(--partial-bg);
 }
 
 .muted {
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  margin-top: 1rem;
 }
 
-th,
-td {
+th {
   text-align: left;
-  padding: 0.5rem;
-  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding: 0.6rem 0.75rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+tbody tr:hover {
+  background: #f7faf8;
 }
 
 td.number,
@@ -123,63 +207,107 @@ th.number {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-top: 1rem;
+  margin-top: 1.25rem;
 
   button {
     margin: 0;
+    background: var(--surface);
+    color: var(--spruce);
+    border: 1px solid var(--rule);
+  }
+
+  button:hover:not(:disabled) {
+    background: var(--paper);
   }
 }
 
+/* Run totals: a ledger strip, not separate cards. */
 .totals {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 0.5rem;
+  margin: 1.25rem 0 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
 
   div {
     display: flex;
     flex-direction: column;
-    min-width: 110px;
-    padding: 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    flex: 1 1 110px;
+    padding: 0.85rem 1.1rem;
+    border-right: 1px solid var(--rule);
+  }
+
+  div:last-child {
+    border-right: none;
+  }
+
+  span {
+    font-size: 0.85rem;
   }
 
   strong {
-    font-size: 1.5rem;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+}
+
+/* The memorable element: how much of each shortfall was covered. */
+.fill-bar {
+  display: flex;
+  height: 8px;
+  min-width: 90px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--unfilled-bg);
+
+  .allocated {
+    background: var(--filled);
+  }
+
+  &.large {
+    height: 14px;
+    margin: 0.25rem 0 0.5rem;
   }
 }
 
 label.checkbox {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-weight: normal;
-  margin: 1rem 0;
+  font-weight: 500;
+  margin: 1rem 0 0;
+  cursor: pointer;
 
   input {
-    width: auto;
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--spruce);
   }
 }
 
 .status {
-  padding: 0.125rem 0.5rem;
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
 
   &.Filled {
-    background: #ecfdf3;
-    color: var(--ok);
+    background: var(--filled-bg);
+    color: var(--filled);
   }
 
   &.PartiallyFilled {
-    background: #fffaeb;
-    color: var(--warn);
+    background: var(--partial-bg);
+    color: var(--partial);
   }
 
   &.Unfilled {
-    background: var(--error-bg);
-    color: var(--error);
+    background: var(--unfilled-bg);
+    color: var(--unfilled);
   }
 }
 
@@ -190,27 +318,52 @@ input.short {
 .lists {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1rem;
-  margin-top: 1rem;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
 
   fieldset {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 1rem 1.25rem 1.25rem;
+    background: #fafcfb;
   }
 
   button.link {
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
   }
 }
 
 .sku-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 110px auto;
   gap: 0.5rem;
   align-items: center;
   margin-top: 0.5rem;
 
   button.link {
     margin: 0;
+  }
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 1.1rem;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill-bar .allocated {
+    transition: width 0.4s ease-out;
   }
 }

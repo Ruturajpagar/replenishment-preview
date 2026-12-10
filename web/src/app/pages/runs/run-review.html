@@ -1,8 +1,9 @@
-<p><a routerLink="/runs">‹ Run history</a></p>
+<a class="back" routerLink="/runs">‹ Run history</a>
 
 <section class="card">
   @if (review(); as review) {
-    <h2>Run {{ review.runCode }} · {{ review.runDate | date: 'd MMM y' }}</h2>
+    <h2>Run {{ review.runCode }}</h2>
+    <p class="muted">{{ review.runDate | date: 'EEEE d MMMM y' }}</p>
 
     <div class="totals">
       <div><span class="muted">Gaps</span><strong>{{ review.gapCount }}</strong></div>
@@ -11,8 +12,11 @@
       <div><span class="muted">Remaining</span><strong>{{ review.totalRemainingUnits }}</strong></div>
       <div><span class="muted">Exceptions</span><strong>{{ review.exceptionCount }}</strong></div>
     </div>
+    <div class="fill-bar large" role="img" [attr.aria-label]="review.totalAllocatedUnits + ' of ' + review.totalShortfall + ' units allocated'">
+      <div class="allocated" [style.width.%]="percent(review.totalAllocatedUnits, review.totalShortfall)"></div>
+    </div>
     <p class="muted">
-      {{ review.filledCount }} filled · {{ review.partiallyFilledCount }} partially filled · {{ review.unfilledCount }} unfilled
+      {{ review.totalAllocatedUnits }} of {{ review.totalShortfall }} units allocated. {{ review.filledCount }} filled, {{ review.partiallyFilledCount }} partially filled, {{ review.unfilledCount }} unfilled.
     </p>
   } @else {
     <h2>Run {{ runCode() }}</h2>
@@ -49,6 +53,7 @@
             <th class="number">Shortfall</th>
             <th class="number">Allocated</th>
             <th class="number">Remaining</th>
+            <th>Covered</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -62,6 +67,11 @@
               <td class="number">{{ gap.shortfall }}</td>
               <td class="number">{{ gap.allocatedUnits }}</td>
               <td class="number">{{ gap.remainingUnits }}</td>
+              <td>
+                <div class="fill-bar" role="img" [attr.aria-label]="gap.allocatedUnits + ' of ' + gap.shortfall + ' units allocated'">
+                  <div class="allocated" [style.width.%]="percent(gap.allocatedUnits, gap.shortfall)"></div>
+                </div>
+              </td>
               <td><span [class]="'status ' + gap.status">{{ statusLabel(gap.status) }}</span></td>
             </tr>
           }

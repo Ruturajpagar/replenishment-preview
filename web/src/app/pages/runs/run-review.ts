@@ -46,6 +46,11 @@ export class RunReview implements OnInit {
     void this.router.navigate([], { queryParams: { exceptionsOnly: value || null } });
   }
 
+  /** Share of the shortfall covered, for the fill bars (capped at 100%). */
+  percent(allocated: number, shortfall: number): number {
+    return shortfall === 0 ? 100 : Math.min(100, (allocated / shortfall) * 100);
+  }
+
   statusLabel(status: GapStatus): string {
     return status === 'PartiallyFilled' ? 'Partially filled' : status;
   }

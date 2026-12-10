@@ -1,42 +1,59 @@
 .app-header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 2rem;
-  padding: 0.75rem 1.5rem;
-  background: #fff;
-  border-bottom: 1px solid var(--border);
+  padding: 0.9rem 2rem;
+  background: var(--spruce-deep);
+  color: #e6efeb;
 
   h1 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #fff;
   }
 
   nav {
     display: flex;
-    gap: 1rem;
+    gap: 0.25rem;
     flex: 1;
 
     a {
-      color: var(--text);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      color: #c4d6cf;
+      font-weight: 500;
       text-decoration: none;
 
+      &:hover {
+        color: #fff;
+      }
+
       &.active {
-        color: var(--primary);
-        font-weight: 600;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
       }
     }
   }
 
   .user {
     display: flex;
+    align-items: center;
     gap: 1rem;
     margin-left: auto;
-    color: var(--muted);
+    color: #c4d6cf;
+    font-size: 0.9rem;
+
+    button.link {
+      color: #fff;
+    }
   }
 }
 
 .app-main {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 2rem 1.5rem 3rem;
 }

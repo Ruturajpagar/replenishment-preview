@@ -1,5 +1,6 @@
 <section class="card">
   <h2>Run history</h2>
+  <p class="muted">Allocation runs, newest first. Open a run to see how each gap was filled.</p>
 
   @if (loading()) {
     <p class="muted" role="status">Loading runs…</p>
@@ -37,7 +38,7 @@
 
     <div class="pager">
       <button type="button" [disabled]="result.page <= 1" (click)="goToPage(result.page - 1)">Previous</button>
-      <span>Page {{ result.page }} of {{ result.totalPages || 1 }} · {{ result.totalCount }} runs</span>
+      <span>Page {{ result.page }} of {{ result.totalPages || 1 }} ({{ result.totalCount }} runs)</span>
       <button type="button" [disabled]="result.page >= result.totalPages" (click)="goToPage(result.page + 1)">Next</button>
     </div>
   }
