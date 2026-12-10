@@ -1,5 +1,17 @@
 <header class="app-header">
   <h1>Replenishment Review</h1>
+
+  @if (auth.currentUser(); as user) {
+    <nav>
+      @if (auth.isAdmin()) {
+        <a routerLink="/runs" routerLinkActive="active">Run history</a>
+      }
+    </nav>
+    <div class="user">
+      <span>{{ user.email }}</span>
+      <button type="button" class="link" (click)="signOut()">Sign out</button>
+    </div>
+  }
 </header>
 
 <main class="app-main">

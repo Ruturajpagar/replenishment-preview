@@ -1,0 +1,42 @@
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0.75rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+
+  h1 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  nav {
+    display: flex;
+    gap: 1rem;
+    flex: 1;
+
+    a {
+      color: var(--text);
+      text-decoration: none;
+
+      &.active {
+        color: var(--primary);
+        font-weight: 600;
+      }
+    }
+  }
+
+  .user {
+    display: flex;
+    gap: 1rem;
+    margin-left: auto;
+    color: var(--muted);
+  }
+}
+
+.app-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
