@@ -3,6 +3,7 @@ import { adminGuard, authGuard } from './core/auth.guards';
 import { Login } from './pages/login/login';
 import { NoAccess } from './pages/no-access/no-access';
 import { RunHistory } from './pages/runs/run-history';
+import { RunReview } from './pages/runs/run-review';
 
 export const routes: Routes = [
   { path: 'login', component: Login, title: 'Sign in' },
@@ -17,6 +18,7 @@ export const routes: Routes = [
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'runs' },
           { path: 'runs', component: RunHistory, title: 'Run history' },
+          { path: 'runs/:runCode', component: RunReview, title: 'Run review' },
         ],
       },
     ],

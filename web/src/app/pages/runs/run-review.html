@@ -1,0 +1,72 @@
+<p><a routerLink="/runs">‹ Run history</a></p>
+
+<section class="card">
+  @if (review(); as review) {
+    <h2>Run {{ review.runCode }} · {{ review.runDate | date: 'd MMM y' }}</h2>
+
+    <div class="totals">
+      <div><span class="muted">Gaps</span><strong>{{ review.gapCount }}</strong></div>
+      <div><span class="muted">Shortfall</span><strong>{{ review.totalShortfall }}</strong></div>
+      <div><span class="muted">Allocated</span><strong>{{ review.totalAllocatedUnits }}</strong></div>
+      <div><span class="muted">Remaining</span><strong>{{ review.totalRemainingUnits }}</strong></div>
+      <div><span class="muted">Exceptions</span><strong>{{ review.exceptionCount }}</strong></div>
+    </div>
+    <p class="muted">
+      {{ review.filledCount }} filled · {{ review.partiallyFilledCount }} partially filled · {{ review.unfilledCount }} unfilled
+    </p>
+  } @else {
+    <h2>Run {{ runCode() }}</h2>
+  }
+
+  <label class="checkbox">
+    <input type="checkbox" [checked]="exceptionsOnly()" (change)="setExceptionsOnly($any($event.target).checked)" />
+    Show exceptions only (partially filled and unfilled gaps)
+  </label>
+
+  @if (loading()) {
+    <p class="muted" role="status">Loading run…</p>
+  } @else if (error(); as error) {
+    <div class="error" role="alert">
+      <p>{{ error.status === 404 ? 'Run ' + runCode() + ' was not found.' : error.message }}</p>
+      @if (error.correlationId) {
+        <p class="muted">Reference: {{ error.correlationId }}</p>
+      }
+      @if (error.status !== 404) {
+        <button type="button" (click)="load()">Try again</button>
+      }
+    </div>
+  } @else if (review(); as review) {
+    @if (review.gaps.length === 0) {
+      <p class="muted">{{ exceptionsOnly() ? 'No exceptions in this run.' : 'This run has no gaps.' }}</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Gap</th>
+            <th>Store</th>
+            <th>Brand</th>
+            <th>Product type</th>
+            <th class="number">Shortfall</th>
+            <th class="number">Allocated</th>
+            <th class="number">Remaining</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (gap of review.gaps; track gap.gapCode) {
+            <tr>
+              <td>{{ gap.gapCode }}</td>
+              <td>{{ gap.storeCode }}</td>
+              <td>{{ gap.brand }}</td>
+              <td>{{ gap.productType }}</td>
+              <td class="number">{{ gap.shortfall }}</td>
+              <td class="number">{{ gap.allocatedUnits }}</td>
+              <td class="number">{{ gap.remainingUnits }}</td>
+              <td><span [class]="'status ' + gap.status">{{ statusLabel(gap.status) }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</section>

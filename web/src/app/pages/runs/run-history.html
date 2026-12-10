@@ -1,0 +1,44 @@
+<section class="card">
+  <h2>Run history</h2>
+
+  @if (loading()) {
+    <p class="muted" role="status">Loading runs…</p>
+  } @else if (error(); as error) {
+    <div class="error" role="alert">
+      <p>{{ error.message }}</p>
+      @if (error.correlationId) {
+        <p class="muted">Reference: {{ error.correlationId }}</p>
+      }
+      <button type="button" (click)="reload()">Try again</button>
+    </div>
+  } @else if (result(); as result) {
+    @if (result.items.length === 0) {
+      <p class="muted">{{ result.totalCount === 0 ? 'No allocation runs yet.' : 'This page has no runs.' }}</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Run</th>
+            <th>Date</th>
+            <th class="number">Total allocated units</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (run of result.items; track run.runCode) {
+            <tr>
+              <td><a [routerLink]="['/runs', run.runCode]">{{ run.runCode }}</a></td>
+              <td>{{ run.runDate | date: 'd MMM y' }}</td>
+              <td class="number">{{ run.totalAllocatedUnits }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <div class="pager">
+      <button type="button" [disabled]="result.page <= 1" (click)="goToPage(result.page - 1)">Previous</button>
+      <span>Page {{ result.page }} of {{ result.totalPages || 1 }} · {{ result.totalCount }} runs</span>
+      <button type="button" [disabled]="result.page >= result.totalPages" (click)="goToPage(result.page + 1)">Next</button>
+    </div>
+  }
+</section>
