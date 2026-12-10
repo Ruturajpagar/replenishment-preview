@@ -1,9 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Data access: EF Core with PostgreSQL, migrations and repository implementations. -->
+  <!-- Data access: EF Core with PostgreSQL, migrations, repository implementations and the Identity user store. -->
+
+  <ItemGroup>
+    <!-- ASP.NET Core types (Identity) without making this a web project. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
   </ItemGroup>
 

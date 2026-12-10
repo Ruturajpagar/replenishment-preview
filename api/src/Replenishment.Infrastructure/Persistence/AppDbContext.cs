@@ -1,9 +1,15 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Replenishment.Domain.Entities;
 
 namespace Replenishment.Infrastructure.Persistence;
 
-public class AppDbContext : DbContext
+/// <summary>
+/// The application database. Inherits the ASP.NET Identity tables (users, roles, user roles, ...)
+/// from IdentityDbContext and adds the allocation tables.
+/// </summary>
+public class AppDbContext : IdentityDbContext<IdentityUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)
@@ -18,7 +24,17 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Creates the Identity model (users, roles, ...). Must run before the customisations below.
         base.OnModelCreating(modelBuilder);
+
+        // Identity names its tables "AspNetUsers" etc.; rename them to match the snake_case naming of the rest of the database.
+        modelBuilder.Entity<IdentityUser>().ToTable("users");
+        modelBuilder.Entity<IdentityRole>().ToTable("roles");
+        modelBuilder.Entity<IdentityUserRole<string>>().ToTable("user_roles");
+        modelBuilder.Entity<IdentityUserClaim<string>>().ToTable("user_claims");
+        modelBuilder.Entity<IdentityUserLogin<string>>().ToTable("user_logins");
+        modelBuilder.Entity<IdentityUserToken<string>>().ToTable("user_tokens");
+        modelBuilder.Entity<IdentityRoleClaim<string>>().ToTable("role_claims");
 
         modelBuilder.Entity<AllocationRun>(run =>
         {
