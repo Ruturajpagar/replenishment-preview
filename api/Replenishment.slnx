@@ -6,6 +6,7 @@
     <Project Path="src/Replenishment.Infrastructure/Replenishment.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Replenishment.Api.Tests/Replenishment.Api.Tests.csproj" />
     <Project Path="tests/Replenishment.Application.Tests/Replenishment.Application.Tests.csproj" />
     <Project Path="tests/Replenishment.Domain.Tests/Replenishment.Domain.Tests.csproj" />
   </Folder>
