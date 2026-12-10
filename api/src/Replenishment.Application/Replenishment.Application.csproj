@@ -4,6 +4,11 @@
        Depends only on Domain; it does not know about EF Core or PostgreSQL. -->
 
   <ItemGroup>
+    <!-- Only the DI interfaces, so AddApplication() can register services. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Replenishment.Domain\Replenishment.Domain.csproj" />
   </ItemGroup>
 

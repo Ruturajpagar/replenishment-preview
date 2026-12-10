@@ -1,5 +1,7 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Replenishment.Application;
 using Replenishment.Infrastructure;
 using Replenishment.Infrastructure.Persistence.Seeding;
 
@@ -13,6 +15,7 @@ var connectionString = builder.Configuration.GetConnectionString("Replenishment"
 // Only appsettings.Development.json has a DemoUsers section, so this is null everywhere else.
 var demoUsers = builder.Configuration.GetSection("DemoUsers").Get<DemoUserSettings>();
 
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(connectionString, demoUsers);
 
 // Sign-in uses the ASP.NET Identity cookie.
@@ -53,7 +56,10 @@ builder.Services.AddAuthorization(options =>
         .Build();
 });
 
-builder.Services.AddControllers();
+// Enums travel as text ("PartiallyFilled"), not numbers, so the API is readable and the UI does not depend on enum order.
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
