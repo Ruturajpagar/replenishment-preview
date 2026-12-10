@@ -42,6 +42,8 @@ public class AllocationRunRepository : IAllocationRunRepository
             .AsNoTracking()
             .Include(run => run.Gaps.OrderBy(gap => gap.GapCode))
                 .ThenInclude(gap => gap.Batches)
+            // One query per collection (run, gaps, batches) instead of one big join that repeats the run on every row.
+            .AsSplitQuery()
             .FirstOrDefaultAsync(run => run.RunCode == runCode, cancellationToken);
     }
 }

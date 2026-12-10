@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Replenishment.Application.Common;
 using Replenishment.Domain.Runs;
 
@@ -6,10 +7,12 @@ namespace Replenishment.Application.Runs;
 public class RunService : IRunService
 {
     private readonly IAllocationRunRepository _repository;
+    private readonly ILogger<RunService> _logger;
 
-    public RunService(IAllocationRunRepository repository)
+    public RunService(IAllocationRunRepository repository, ILogger<RunService> logger)
     {
         _repository = repository;
+        _logger = logger;
     }
 
     public async Task<PagedResult<RunSummary>> GetHistoryAsync(int page, int pageSize, CancellationToken cancellationToken)
@@ -29,9 +32,15 @@ public class RunService : IRunService
     public async Task<RunReview?> GetReviewAsync(string runCode, bool exceptionsOnly, CancellationToken cancellationToken)
     {
         // Run codes are stored upper-case ("R-102"), so "r-102" finds the same run.
-        var run = await _repository.GetWithGapsAsync(runCode.Trim().ToUpperInvariant(), cancellationToken);
+        var normalizedRunCode = runCode.Trim().ToUpperInvariant();
+
+        // Every log line written inside this block carries RunCode as a structured field.
+        using var scope = _logger.BeginScope("RunCode:{RunCode}", normalizedRunCode);
+
+        var run = await _repository.GetWithGapsAsync(normalizedRunCode, cancellationToken);
         if (run is null)
         {
+            _logger.LogWarning("Run review requested for an unknown run.");
             return null;
         }
 
@@ -55,6 +64,12 @@ public class RunService : IRunService
                 IsException = result.IsException,
             });
         }
+
+        _logger.LogInformation(
+            "Run reviewed: {GapCount} gaps, {ExceptionCount} exceptions, exceptions filter {ExceptionsOnly}.",
+            rows.Count,
+            rows.Count(row => row.IsException),
+            exceptionsOnly);
 
         // Totals and counts come from all rows, before the exceptions filter is applied.
         return new RunReview

@@ -6,6 +6,8 @@
   <ItemGroup>
     <!-- Only the DI interfaces, so AddApplication() can register services. -->
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <!-- Only the ILogger interface, so services can write structured logs. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

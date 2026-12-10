@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Replenishment.Application.Preview;
 using Replenishment.Application.Runs;
 
 namespace Replenishment.Application;
@@ -9,6 +10,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<IRunService, RunService>();
+        services.AddScoped<IPreviewService, PreviewService>();
 
         return services;
     }

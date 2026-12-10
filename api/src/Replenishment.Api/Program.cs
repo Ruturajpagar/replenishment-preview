@@ -1,11 +1,16 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using Replenishment.Api.Middleware;
 using Replenishment.Application;
 using Replenishment.Infrastructure;
 using Replenishment.Infrastructure.Persistence.Seeding;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Logging scopes: keep our own (CorrelationId, RunCode) and drop ASP.NET's per-request noise (SpanId, ConnectionId, ...).
+builder.Logging.Configure(options => options.ActivityTrackingOptions = ActivityTrackingOptions.None);
 
 // Development reads this from appsettings.Development.json; other environments set
 // the ConnectionStrings__Replenishment environment variable. Fail at startup if it is missing.
@@ -57,12 +62,35 @@ builder.Services.AddAuthorization(options =>
 });
 
 // Enums travel as text ("PartiallyFilled"), not numbers, so the API is readable and the UI does not depend on enum order.
+// Validation error keys use the JSON (camelCase) names, e.g. "remainingShortfall", matching the domain validator.
 builder.Services
-    .AddControllers()
+    .AddControllers(options => options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 
+// Every error response (400, 401, 403, 404, 500) uses the standard ProblemDetails JSON shape,
+// with the request's correlation id so a user-reported error can be found in the logs.
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        if (context.HttpContext.Items.TryGetValue(CorrelationIdMiddleware.ItemKey, out var correlationId))
+        {
+            context.ProblemDetails.Extensions["correlationId"] = correlationId;
+        }
+    };
+});
+
 var app = builder.Build();
+
+// First in the pipeline, so every later log line (including unhandled exceptions) carries the correlation id.
+app.UseMiddleware<CorrelationIdMiddleware>();
+
+// Unhandled exceptions are logged and answered with a 500 ProblemDetails; no stack trace is sent to the caller.
+app.UseExceptionHandler();
+
+// Empty error responses (e.g. 401/403 from the cookie handler) also get a ProblemDetails body.
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {

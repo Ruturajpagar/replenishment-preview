@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Replenishment.Application.Runs;
 using Replenishment.Domain.Entities;
 using Replenishment.Domain.Runs;
@@ -10,7 +11,7 @@ public class RunServiceTests
     [Fact]
     public async Task Review_of_R102_matches_the_brief()
     {
-        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()));
+        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()), NullLogger<RunService>.Instance);
 
         var review = await service.GetReviewAsync("R-102", exceptionsOnly: false, CancellationToken.None);
 
@@ -29,7 +30,7 @@ public class RunServiceTests
     [Fact]
     public async Task Gap_with_two_batches_counts_its_shortfall_once()
     {
-        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()));
+        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()), NullLogger<RunService>.Instance);
 
         var review = await service.GetReviewAsync("R-102", exceptionsOnly: false, CancellationToken.None);
 
@@ -43,7 +44,7 @@ public class RunServiceTests
     [Fact]
     public async Task Exceptions_filter_keeps_only_partially_filled_and_unfilled_gaps_but_not_the_totals()
     {
-        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()));
+        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()), NullLogger<RunService>.Instance);
 
         var review = await service.GetReviewAsync("R-102", exceptionsOnly: true, CancellationToken.None);
 
@@ -59,7 +60,7 @@ public class RunServiceTests
     [Fact]
     public async Task Run_code_is_matched_without_regard_to_case_or_spaces()
     {
-        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()));
+        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()), NullLogger<RunService>.Instance);
 
         var review = await service.GetReviewAsync(" r-102 ", exceptionsOnly: false, CancellationToken.None);
 
@@ -69,7 +70,7 @@ public class RunServiceTests
     [Fact]
     public async Task Unknown_run_returns_null()
     {
-        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()));
+        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()), NullLogger<RunService>.Instance);
 
         var review = await service.GetReviewAsync("R-999", exceptionsOnly: false, CancellationToken.None);
 
@@ -79,7 +80,7 @@ public class RunServiceTests
     [Fact]
     public async Task History_is_newest_first_with_total_units()
     {
-        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()));
+        var service = new RunService(new FakeAllocationRunRepository(BriefRuns()), NullLogger<RunService>.Instance);
 
         var history = await service.GetHistoryAsync(page: 1, pageSize: 10, CancellationToken.None);
 
@@ -93,7 +94,7 @@ public class RunServiceTests
     public async Task History_page_two_skips_the_first_page()
     {
         var repository = new FakeAllocationRunRepository(BriefRuns());
-        var service = new RunService(repository);
+        var service = new RunService(repository, NullLogger<RunService>.Instance);
 
         var history = await service.GetHistoryAsync(page: 2, pageSize: 1, CancellationToken.None);
 
@@ -106,7 +107,7 @@ public class RunServiceTests
     [Fact]
     public async Task Empty_history_has_no_items_and_no_pages()
     {
-        var service = new RunService(new FakeAllocationRunRepository([]));
+        var service = new RunService(new FakeAllocationRunRepository([]), NullLogger<RunService>.Instance);
 
         var history = await service.GetHistoryAsync(page: 1, pageSize: 10, CancellationToken.None);
 
